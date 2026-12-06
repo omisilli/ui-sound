@@ -1,0 +1,12 @@
+/*
+ * ui-sound — the CSS half: empty. Sound needs no styles; the package sets
+ * nothing on your page.
+ *
+ * For your own icons, the state it writes:
+ *
+ *   html[data-pg-ui-sound-muted]                    muted
+ *   [data-pg-ui-sound-toggle][aria-pressed="true"]  each toggle, muted
+ *
+ * Its attributes are data-pg-ui-sound-…, any custom properties to come
+ * --pg-ui-sound-….
+ */

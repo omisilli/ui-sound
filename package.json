@@ -1,0 +1,23 @@
+{
+    "name": "@plusguard/ui-sound",
+    "version": "1.0.0",
+    "description": "Short interface sounds from HTML attributes — a click, a hover, a menu opening and closing, a carousel's ratchet that runs with its speed. Played with the Web Audio API: loaded and decoded once, one volume and one mute switch for the whole page, silent until the visitor's first touch. Zero dependencies, framework-agnostic.",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+        "./index.css": "./index.css",
+        "./sounds/*": "./sounds/*"
+    },
+    "files": ["dist", "index.ts", "index.css", "sounds", "README.md", "LICENSE"],
+    "sideEffects": ["*.css"],
+    "scripts": {
+        "build": "npx -p typescript tsc index.ts --outDir dist --declaration --target es2020 --module es2020 --lib dom,es2020 --strict"
+    },
+    "publishConfig": { "access": "public" },
+    "license": "SEE LICENSE IN LICENSE",
+    "author": "PlusGuard",
+    "repository": { "type": "git", "url": "git+https://github.com/omisilli/ui-sound.git" },
+    "keywords": ["sound", "ui-sound", "audio", "web-audio", "click-sound", "hover-sound", "mute", "data-attributes", "vanilla"]
+}

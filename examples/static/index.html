@@ -1,0 +1,811 @@
+<!doctype html>
+<!-- Open by double-clicking: the script and the sounds load from jsDelivr,
+     pinned to this release, so the page and the code always match. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ui-sound — example</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.0/index.css" />
+        <style>
+            :root {
+                --bg: #f6f6f4;
+                --surface: #ffffff;
+                --fg: #18181b;
+                --muted: #6b6b72;
+                --line: #e4e4e0;
+                --accent: #a374ff;
+                --yellow: #ffd074;
+                --menu: #1d1d1f;
+                color-scheme: light;
+                scrollbar-gutter: stable;
+            }
+            /* Dark: as the switch says — or the system, its default. */
+            :root[data-scheme="dark"] {
+                --bg: #111113;
+                --surface: #1b1b1f;
+                --fg: #ededef;
+                --muted: #9a9aa3;
+                --line: #2c2c31;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--fg);
+                background: var(--bg);
+            }
+            code {
+                font:
+                    0.875em/1.4 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    monospace;
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+            }
+            a {
+                color: inherit;
+            }
+            .page {
+                max-width: 64rem;
+                margin: 0 auto;
+                padding: 4rem 1.25rem 8rem;
+                display: grid;
+                /* minmax(0, …): the carousel's long track may not widen it. */
+                grid-template-columns: minmax(0, 1fr);
+                gap: 3.5rem;
+            }
+            h1 {
+                font-size: clamp(2rem, 5vw, 3rem);
+                line-height: 1.1;
+            }
+            h2 {
+                font-size: 1.375rem;
+                margin-bottom: 0.5rem;
+            }
+            p {
+                max-width: 44rem;
+                color: var(--muted);
+            }
+            p + p {
+                margin-top: 0.5rem;
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1rem;
+                align-items: center;
+            }
+
+            /* The colour-scheme switch. */
+            .scheme {
+                display: inline-flex;
+                width: fit-content;
+                gap: 0.25rem;
+                padding: 0.25rem;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                border: 0;
+                border-radius: 999px;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+                background: none;
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--fg);
+            }
+
+            /* The mute switch: its icon from <html>'s state. */
+            .sound {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.45rem 0.9rem;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+                background: var(--surface);
+                font-size: 0.875rem;
+            }
+            .sound .off,
+            html[data-pg-ui-sound-muted] .sound .on {
+                display: none;
+            }
+            html[data-pg-ui-sound-muted] .sound .off {
+                display: inline;
+            }
+            .volume {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+
+            /* The sounds: each its button on the left, how poppr.be uses it on
+               the right. */
+            .sounds {
+                width: 100%;
+                margin-top: 1rem;
+                border-collapse: collapse;
+                font-size: 0.9375rem;
+            }
+            .sounds th {
+                padding: 0 0 0.5rem;
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                text-align: left;
+                color: var(--muted);
+            }
+            .sounds td {
+                padding: 0.75rem 0;
+                border-top: 1px solid var(--line);
+                vertical-align: top;
+            }
+            .sounds td:first-child {
+                width: 13rem;
+                padding-right: 1.25rem;
+            }
+            .sounds td button {
+                width: 100%;
+                padding: 0.7rem 0.85rem;
+                border: 1px solid var(--line);
+                border-radius: 0.75rem;
+                background: var(--surface);
+                text-align: left;
+                font-weight: 600;
+            }
+            .sounds td button::before {
+                content: "▶";
+                margin-right: 0.5rem;
+                font-size: 0.75em;
+                color: var(--accent);
+            }
+            .sounds td button:active {
+                transform: scale(0.98);
+            }
+            .sounds ul {
+                display: grid;
+                gap: 0.25rem;
+                padding-left: 1.1rem;
+            }
+            .sounds .none {
+                color: var(--muted);
+            }
+            .sounds .kind {
+                display: inline-block;
+                min-width: 3.4rem;
+                margin-right: 0.35rem;
+                padding: 0 0.4rem;
+                border-radius: 0.35rem;
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-align: center;
+                color: var(--muted);
+                background: var(--line);
+            }
+            @media (hover: hover) {
+                .sounds td button:hover {
+                    border-color: var(--accent);
+                }
+            }
+            /* Narrow: the use under its button. */
+            @media (max-width: 40rem) {
+                .sounds thead {
+                    display: none;
+                }
+                .sounds tr,
+                .sounds td {
+                    display: block;
+                }
+                .sounds td:first-child {
+                    width: auto;
+                    padding: 1rem 0 0.5rem;
+                }
+                .sounds td + td {
+                    padding-top: 0;
+                    border-top: 0;
+                }
+            }
+
+            /* As on poppr.be. */
+            .nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 1.5rem;
+                padding: 0;
+                list-style: none;
+                font-size: 1.25rem;
+                font-weight: 600;
+            }
+            .pill {
+                display: inline-block;
+                padding: 0.7rem 1.2rem;
+                border: 1px solid var(--fg);
+                border-radius: 999px;
+                text-decoration: none;
+                font-weight: 600;
+                background: none;
+            }
+            .pill.yellow {
+                border-color: var(--yellow);
+                color: #1d1d1f;
+                background: var(--yellow);
+            }
+            .arrow {
+                width: 3rem;
+                height: 3rem;
+                border: 0;
+                border-radius: 50%;
+                color: #fff;
+                background: var(--accent);
+                font-size: 1.25rem;
+            }
+            .cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+                gap: 0.75rem;
+                margin-top: 1rem;
+            }
+            .cards a {
+                display: block;
+                padding: 1.25rem;
+                border-radius: 1rem;
+                background: var(--surface);
+                border: 1px solid var(--line);
+                text-decoration: none;
+            }
+            .cards a span {
+                display: block;
+                color: var(--muted);
+                font-size: 0.875rem;
+            }
+            .owl {
+                width: 4.5rem;
+                height: 4.5rem;
+                border: 0;
+                border-radius: 50%;
+                background: var(--fg);
+                color: var(--bg);
+                font-size: 2rem;
+                line-height: 1;
+            }
+            .cta {
+                display: inline-grid;
+                place-items: center;
+                width: 7rem;
+                height: 7rem;
+                border-radius: 50%;
+                background: var(--accent);
+                color: #fff;
+                font-weight: 700;
+                font-size: 0.875rem;
+                text-align: center;
+            }
+            @media (hover: hover) {
+                .nav a:hover,
+                .cards a:hover {
+                    color: var(--accent);
+                }
+                .pill:hover {
+                    background: var(--fg);
+                    color: var(--bg);
+                }
+                .pill.yellow:hover {
+                    background: #ffc247;
+                    color: #1d1d1f;
+                }
+                .cta:hover {
+                    transform: scale(1.06);
+                }
+            }
+            .cta {
+                transition: transform 0.3s;
+            }
+
+            /* The accordion. */
+            .faq {
+                border-top: 1px solid var(--line);
+            }
+            .faq details {
+                border-bottom: 1px solid var(--line);
+            }
+            .faq summary {
+                padding: 1rem 0;
+                font-weight: 600;
+                cursor: pointer;
+                list-style: none;
+            }
+            .faq summary::after {
+                content: "+";
+                float: right;
+            }
+            .faq details[open] summary::after {
+                content: "−";
+            }
+            .faq details p {
+                padding-bottom: 1rem;
+            }
+
+            /* The carousel: dragged, its ratchet running with it. */
+            .carousel {
+                overflow: hidden;
+                margin-top: 1rem;
+                cursor: grab;
+                touch-action: pan-y;
+                user-select: none;
+            }
+            .carousel.dragging {
+                cursor: grabbing;
+            }
+            .track {
+                display: flex;
+                gap: 0.75rem;
+                width: max-content;
+            }
+            .slide {
+                display: grid;
+                place-items: end start;
+                width: 15rem;
+                height: 19rem;
+                padding: 1.25rem;
+                border-radius: 1.25rem;
+                color: #fff;
+                font-weight: 700;
+                font-size: 1.25rem;
+            }
+
+            /* The menu. */
+            .menu {
+                position: fixed;
+                inset: 0;
+                z-index: 20;
+                display: grid;
+                align-content: center;
+                gap: 0.25rem;
+                padding: 2rem 1.5rem;
+                color: #fff;
+                background: var(--menu);
+                opacity: 0;
+                visibility: hidden;
+                transition:
+                    opacity 0.4s,
+                    visibility 0.4s;
+            }
+            .menu[data-open] {
+                opacity: 1;
+                visibility: visible;
+            }
+            .menu a {
+                font-size: clamp(2.2rem, 8vw, 4rem);
+                font-weight: 800;
+                line-height: 1.15;
+                text-decoration: none;
+                max-width: 46rem;
+                margin: 0 auto;
+                width: 100%;
+            }
+            .menu .close {
+                position: absolute;
+                top: 1.25rem;
+                left: 1.25rem;
+            }
+            .open-menu,
+            .menu .close {
+                padding: 0.55rem 1rem;
+                border: 0;
+                border-radius: 999px;
+                font-weight: 600;
+                font-size: 0.875rem;
+                color: #fff;
+                background: var(--accent);
+            }
+            .menu .close {
+                background: rgb(255 255 255 / 0.15);
+            }
+            .open-menu {
+                position: fixed;
+                left: 50%;
+                bottom: 1rem;
+                z-index: 10;
+                translate: -50% 0;
+            }
+            html:has(.menu[data-open]) {
+                overflow: hidden;
+            }
+            .note {
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <main class="page">
+            <header>
+                <h1>ui-sound — interface sounds</h1>
+                <p>
+                    Short sounds on a click, as the pointer comes over an element and as it leaves — from attributes —
+                    and from code, as a menu opens and closes. Browsers let a page play sound only after the visitor
+                    has touched it: click anywhere first. Hover sounds need a mouse.
+                </p>
+                <div class="row">
+                    <div class="scheme" role="group" aria-label="Colour scheme">
+                        <button type="button" data-scheme-choice="system">System</button>
+                        <button type="button" data-scheme-choice="light">Light</button>
+                        <button type="button" data-scheme-choice="dark">Dark</button>
+                    </div>
+                    <button type="button" class="sound" data-pg-ui-sound-toggle data-pg-ui-sound-click="click-4">
+                        <span class="on">🔊 Sound on</span><span class="off">🔇 Sound off</span>
+                    </button>
+                    <label class="volume">Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7" /></label>
+                </div>
+            </header>
+
+            <section>
+                <h2>Every sound</h2>
+                <p>
+                    Seventeen, Poppr's — used with permission. Each button on the left plays its own
+                    (<code>data-pg-ui-sound-click="name"</code>); on the right, where poppr.be plays it —
+                    <b>hover</b> as the mouse comes over, <b>leave</b> as it goes, <b>click</b>, or <b>code</b>,
+                    played by a script.
+                </p>
+                <table class="sounds">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sound</th>
+                            <th scope="col">On poppr.be</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="bubble-1">bubble-1</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">code</span>The menu opens.</li>
+                                    <li><span class="kind">code</span>A page is left — the moment its link is clicked.</li>
+                                    <li><span class="kind">code</span>A pop-up opens — the timeline on About us.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="bubble-1-reverse">bubble-1-reverse</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">code</span>The menu closes.</li>
+                                    <li><span class="kind">code</span>The next page has come — the menu closes behind it.</li>
+                                    <li><span class="kind">code</span>The pop-up closes.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="bubble-2">bubble-2</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">leave</span>The round “scroll down” button on the home page.</li>
+                                    <li><span class="kind">leave</span>The round back button above a case, an insight or a solution.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="bubble-2-reverse">bubble-2-reverse</button></td>
+                            <td><span class="kind">hover</span>The same two round buttons — bubble-2 as the mouse leaves them.</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="bubble-3">bubble-3</button></td>
+                            <td><span class="kind">code</span>An accordion opens — the questions.</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="bubble-3-reverse">bubble-3-reverse</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">code</span>An accordion closes.</li>
+                                    <li><span class="kind">hover</span>Filled buttons: “Explore our virtual tours”, “Get in touch”.</li>
+                                    <li><span class="kind">hover</span>The arrow button (the footer form's submit) and “Send your enquiry” — both drop-2 on a click.</li>
+                                    <li><span class="kind">hover</span>The social icons in the footer.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="click-1">click-1</button></td>
+                            <td class="none">Not used on poppr.be.</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="click-2">click-2</button></td>
+                            <td class="none">Not used on poppr.be.</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="click-2-reverse">click-2-reverse</button></td>
+                            <td><span class="kind">hover</span>The menu's items: Work, Solutions, About us…</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="click-3">click-3</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">hover</span>The menu button.</li>
+                                    <li><span class="kind">hover</span>Insight cards, on the home page and the Insights page.</li>
+                                    <li><span class="kind">hover</span>“Continue reading” and “View this case” links.</li>
+                                    <li><span class="kind">hover</span>The footer's e-mail address and street address — drop-1 on a click.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="click-4">click-4</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">hover</span>Outlined buttons: “Get in touch” at the top, “Discover more of our work”.</li>
+                                    <li><span class="kind">hover</span>The footer's phone number — drop-1 on a click.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="click-5">click-5</button></td>
+                            <td class="none">Not used on poppr.be.</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="drop-1">drop-1</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">click</span>The footer's e-mail address, phone number and street address.</li>
+                                    <li><span class="kind">click</span>“View this case” and “Continue reading” at the top of a case or an insight.</li>
+                                    <li><span class="kind">click</span>“Summarize with ChatGPT…” and “Copy as markdown”.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="drop-2">drop-2</button></td>
+                            <td>
+                                <ul>
+                                    <li><span class="kind">click</span>The arrow button and “Send your enquiry” — a form sent.</li>
+                                    <li><span class="kind">hover</span>Projects on the Work page.</li>
+                                    <li><span class="kind">hover</span>Case links on the Solutions page.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="ratchet-1">ratchet-1</button></td>
+                            <td><span class="kind">code</span>The carousels: a loop that runs with how fast they are dragged or scrolled past — see below.</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="thump-1">thump-1</button></td>
+                            <td><span class="kind">click</span>The owl in the footer.</td>
+                        </tr>
+                        <tr>
+                            <td><button type="button" data-pg-ui-sound-click="thump-2">thump-2</button></td>
+                            <td class="none">Not used on poppr.be.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>As poppr.be uses them</h2>
+                <p>Come over each with the mouse, then click.</p>
+                <ul class="nav row">
+                    <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">Work</a></li>
+                    <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">Solutions</a></li>
+                    <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">About us</a></li>
+                    <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">Insights</a></li>
+                </ul>
+                <p class="note">Menu items: <code>hover="click-2-reverse"</code></p>
+                <div class="row">
+                    <a href="#" class="pill yellow" data-pg-ui-sound-hover="bubble-3-reverse">Explore our tours</a>
+                    <a href="#" class="pill" data-pg-ui-sound-hover="click-4">Get in touch</a>
+                    <button type="button" class="arrow" data-pg-ui-sound-hover="bubble-3-reverse" data-pg-ui-sound-click="drop-2" aria-label="Next">→</button>
+                </div>
+                <p class="note">
+                    Buttons: <code>hover="bubble-3-reverse"</code>, outlined <code>hover="click-4"</code>, the arrow
+                    <code>click="drop-2"</code>.
+                </p>
+                <div class="cards">
+                    <a href="#" data-pg-ui-sound-hover="click-3">Insight<span>hover="click-3"</span></a>
+                    <a href="#" data-pg-ui-sound-hover="click-3">Insight<span>hover="click-3"</span></a>
+                    <a href="#" data-pg-ui-sound-hover="drop-2">Work<span>hover="drop-2"</span></a>
+                    <a href="#" data-pg-ui-sound-hover="drop-2">Work<span>hover="drop-2"</span></a>
+                </div>
+                <div class="row">
+                    <a href="#" data-pg-ui-sound-click="drop-1" data-pg-ui-sound-hover="click-3">hello@example.com</a>
+                    <span class="note">— <code>click="drop-1"</code>, as the address and the mail</span>
+                </div>
+                <div class="row">
+                    <button type="button" class="owl" data-pg-ui-sound-click="thump-1" aria-label="The owl">🦉</button>
+                    <span class="note"><code>click="thump-1"</code>, the footer's owl</span>
+                    <div class="cta" data-pg-ui-sound-hover="bubble-2-reverse" data-pg-ui-sound-leave="bubble-2">Scroll<br />down</div>
+                    <span class="note"><code>hover="bubble-2-reverse"</code>, <code>leave="bubble-2"</code></span>
+                </div>
+            </section>
+
+            <section>
+                <h2>An accordion — from code</h2>
+                <p><code>playUiSound("bubble-3")</code> as one opens, <code>"bubble-3-reverse"</code> as it closes.</p>
+                <div class="faq" id="faq">
+                    <details>
+                        <summary>What does it cost?</summary>
+                        <p>A made-up answer: as much as it takes, and not a cent more.</p>
+                    </details>
+                    <details>
+                        <summary>How long does it take?</summary>
+                        <p>A made-up answer: a few weeks, usually.</p>
+                    </details>
+                    <details>
+                        <summary>Can it run on my site?</summary>
+                        <p>A made-up answer: on any site that has a mouse or a finger.</p>
+                    </details>
+                </div>
+            </section>
+
+            <section>
+                <h2>A carousel — the ratchet</h2>
+                <p>
+                    Drag it: <code>ratchetSound(carousel)</code> runs a loop faster the faster it goes, and fades out
+                    as it stops. Scroll the page fast past it, too.
+                </p>
+                <div class="carousel" id="carousel">
+                    <div class="track" id="track"></div>
+                </div>
+            </section>
+
+            <section>
+                <h2>The menu</h2>
+                <p>
+                    The button at the bottom: <code>playUiSound("bubble-1")</code> as it opens,
+                    <code>"bubble-1-reverse"</code> as it closes.
+                </p>
+            </section>
+        </main>
+
+        <button type="button" class="open-menu" id="open-menu">Menu</button>
+        <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+            <button type="button" class="close" id="close-menu">Close</button>
+            <a href="#" data-pg-ui-sound-hover="click-2-reverse">Work</a>
+            <a href="#" data-pg-ui-sound-hover="click-2-reverse">Solutions</a>
+            <a href="#" data-pg-ui-sound-hover="click-2-reverse">About us</a>
+            <a href="#" data-pg-ui-sound-hover="click-2-reverse">Contact</a>
+        </div>
+
+        <script type="module">
+            import {
+                initUiSound,
+                playUiSound,
+                setUiSoundVolume,
+                ratchetSound,
+            } from "https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.0/dist/index.js";
+
+            initUiSound();
+
+            document.getElementById("volume").addEventListener("input", (e) => setUiSoundVolume(Number(e.target.value)));
+
+            // Links here go nowhere.
+            document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+
+            // The accordion: a sound as each opens and closes.
+            document.querySelectorAll("#faq details").forEach((d) =>
+                d.addEventListener("toggle", () => playUiSound(d.open ? "bubble-3" : "bubble-3-reverse")),
+            );
+
+            // The menu.
+            const menu = document.getElementById("menu");
+            const open = () => {
+                if (menu.hasAttribute("data-open")) return;
+                menu.setAttribute("data-open", "");
+                playUiSound("bubble-1");
+                document.getElementById("close-menu").focus({ preventScroll: true });
+            };
+            const close = () => {
+                if (!menu.hasAttribute("data-open")) return;
+                menu.removeAttribute("data-open");
+                playUiSound("bubble-1-reverse");
+                document.getElementById("open-menu").focus({ preventScroll: true });
+            };
+            document.getElementById("open-menu").addEventListener("click", open);
+            document.getElementById("close-menu").addEventListener("click", close);
+            menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+            addEventListener("keydown", (e) => e.key === "Escape" && close());
+
+            // The carousel: dragged by hand, its speed told to the ratchet.
+            const carousel = document.getElementById("carousel");
+            const track = document.getElementById("track");
+            const colours = ["#a374ff", "#17c9b0", "#ff7eb3", "#ffb347", "#5b8cff", "#1d1d1f", "#e8512c", "#0e8f7e"];
+            colours.forEach((c, i) => {
+                const s = document.createElement("div");
+                s.className = "slide";
+                s.style.background = c;
+                s.textContent = `Project ${i + 1}`;
+                track.append(s);
+            });
+            const ratchet = ratchetSound(carousel);
+            let x = 0;
+            let from = null;
+            let lastX = 0;
+            let lastT = 0;
+            const limit = () => Math.min(0, carousel.clientWidth - track.scrollWidth);
+            carousel.addEventListener("pointerdown", (e) => {
+                from = e.clientX - x;
+                lastX = e.clientX;
+                lastT = performance.now();
+                carousel.setPointerCapture(e.pointerId);
+                carousel.classList.add("dragging");
+            });
+            carousel.addEventListener("pointermove", (e) => {
+                if (from === null) return;
+                const now = performance.now();
+                ratchet.drag(Math.abs(e.clientX - lastX) / Math.max(1, now - lastT));
+                lastX = e.clientX;
+                lastT = now;
+                x = Math.max(limit(), Math.min(0, e.clientX - from));
+                track.style.transform = `translateX(${x}px)`;
+            });
+            const end = () => {
+                from = null;
+                carousel.classList.remove("dragging");
+            };
+            carousel.addEventListener("pointerup", end);
+            carousel.addEventListener("pointercancel", end);
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>
