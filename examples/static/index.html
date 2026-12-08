@@ -6,7 +6,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>ui-sound — example</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.1/index.css" />
         <style>
             :root {
                 --bg: #f6f6f4;
@@ -391,9 +391,14 @@
                     opacity 0.4s,
                     visibility 0.4s;
             }
+            /* Visible at once as it opens, so its close button can take the
+               focus; hidden only once it has faded, as it closes. */
             .menu[data-open] {
                 opacity: 1;
                 visibility: visible;
+                transition:
+                    opacity 0.4s,
+                    visibility 0s;
             }
             .menu a {
                 font-size: clamp(2.2rem, 8vw, 4rem);
@@ -430,7 +435,7 @@
                 translate: -50% 0;
             }
             html:has(.menu[data-open]) {
-                overflow: hidden;
+                overflow: clip;
             }
             .note {
                 font-size: 0.875rem;
@@ -699,7 +704,7 @@
                 playUiSound,
                 setUiSoundVolume,
                 ratchetSound,
-            } from "https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.0/dist/index.js";
+            } from "https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.1/dist/index.js";
 
             initUiSound();
 

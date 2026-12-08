@@ -24,13 +24,13 @@ npm install @plusguard/ui-sound
 ## Quick start
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.1/index.css" />
 
 <a href="/contact" data-pg-ui-sound-hover="click-3" data-pg-ui-sound-click="drop-1">Contact</a>
 <button type="button" data-pg-ui-sound-toggle>Sound</button>
 
 <script type="module">
-    import { initUiSound } from "https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.0/dist/index.js";
+    import { initUiSound } from "https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.1/dist/index.js";
     initUiSound();
 </script>
 ```
@@ -211,6 +211,11 @@ useEffect(() => {
 [`examples/static/index.html`](examples/static/index.html) — every sound
 with where poppr.be plays it, elements bound as on poppr.be, an accordion, a menu, a dragged
 carousel and the mute switch. Opens by double-clicking.
+
+[`examples/react/Example.tsx`](examples/react/Example.tsx) — the same, as
+components for Next (App Router): the start for the root layout, the mute
+switch, the volume, every sound, poppr.be's elements, an accordion, the
+dragged carousel and the menu.
 
 ## License
 

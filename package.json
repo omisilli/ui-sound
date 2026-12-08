@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/ui-sound",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Short interface sounds from HTML attributes — a click, a hover, a menu opening and closing, a carousel's ratchet that runs with its speed. Played with the Web Audio API: loaded and decoded once, one volume and one mute switch for the whole page, silent until the visitor's first touch. Zero dependencies, framework-agnostic.",
     "type": "module",
     "main": "./dist/index.js",

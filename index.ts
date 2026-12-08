@@ -82,7 +82,7 @@ export type Ratchet = {
 };
 
 /* This release: the default folder of the sounds. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const CDN = `https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@${VERSION}/sounds/`;
 
 /* The sounds in sounds/ — Poppr's. */
