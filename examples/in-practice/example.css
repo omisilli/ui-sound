@@ -1,0 +1,546 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, with skeleton's grey in what the server sends.
+ *
+ * No data-pg-scrollbar-gutter: the column keeps 1.25rem to the screen's edge,
+ * wider than our bar's strip.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --accent: #a374ff;
+    --yellow: #ffd074;
+    --menu: #1d1d1f;
+    color-scheme: light;
+}
+/* The browser's own bar (?bar=0): its room is kept while the menu is open. */
+:root:not(:has([data-pg-scrollbar=""])) {
+    scrollbar-gutter: stable;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+code {
+    font:
+        0.875em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+}
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+a {
+    color: inherit;
+}
+
+/* The skeleton every site of ours stands on: the page above, the footer
+   below, at the screen's bottom however short the page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+    position: relative;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+.foot {
+    /* Room at the bottom for the menu button. */
+    padding: 1.5rem 1.25rem 4.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+
+.page {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 4rem 1.25rem 6rem;
+    display: grid;
+    /* minmax(0, …): the carousel's long row may not widen it. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+}
+h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+}
+h2 {
+    font-size: 1.375rem;
+    margin-bottom: 0.5rem;
+}
+.page p {
+    max-width: 44rem;
+    color: var(--muted);
+}
+.page p + p {
+    margin-top: 0.5rem;
+}
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    align-items: center;
+}
+
+/* The colour-scheme switch. */
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+
+/* The switches: with Lenis and our own bar, and without. */
+.switches {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+}
+.switches > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.switches span {
+    width: 100%;
+    color: var(--muted);
+}
+@media (min-width: 40rem) {
+    .switches span {
+        width: 8rem;
+    }
+}
+.switches a {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    background: var(--surface);
+}
+.switches a[aria-current="true"] {
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
+}
+
+/* The mute switch: its icon from <html>'s state. */
+.sound {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.875rem;
+}
+.sound .off,
+html[data-pg-ui-sound-muted] .sound .on {
+    display: none;
+}
+html[data-pg-ui-sound-muted] .sound .off {
+    display: inline;
+}
+.volume {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.volume input {
+    cursor: pointer;
+}
+
+/* The sounds: each its button, and under it how poppr.be uses it; from
+   40rem side by side. */
+.sounds {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+}
+.sounds thead {
+    display: none;
+}
+.sounds tr,
+.sounds td {
+    display: block;
+}
+.sounds td {
+    padding: 0 0 0.75rem;
+    vertical-align: top;
+}
+.sounds td:first-child {
+    padding: 1rem 0 0.5rem;
+    border-top: 1px solid var(--line);
+}
+@media (min-width: 40rem) {
+    .sounds thead {
+        display: table-header-group;
+    }
+    .sounds tr {
+        display: table-row;
+    }
+    .sounds td {
+        display: table-cell;
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--line);
+    }
+    .sounds td:first-child {
+        width: 13rem;
+        padding: 0.75rem 1.25rem 0.75rem 0;
+    }
+}
+.sounds th {
+    padding: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--muted);
+}
+.sounds td button {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    text-align: left;
+    font-weight: 600;
+}
+.sounds td button::before {
+    content: "▶";
+    margin-right: 0.5rem;
+    font-size: 0.75em;
+    color: var(--accent);
+}
+.sounds td button:active {
+    transform: scale(0.98);
+}
+.sounds ul {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 1.1rem;
+}
+.sounds .none {
+    color: var(--muted);
+}
+.sounds .kind {
+    display: inline-block;
+    min-width: 3.4rem;
+    margin-right: 0.35rem;
+    padding: 0 0.4rem;
+    border-radius: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--muted);
+    background: var(--line);
+}
+@media (hover: hover) {
+    .sounds td button:hover {
+        border-color: var(--accent);
+    }
+}
+
+/* On its way: a button's grey, and as many lines as the words will take. */
+.sounds .name {
+    height: calc(1lh + 1.4rem + 2px);
+    border-radius: 0.75rem;
+}
+.sounds .uses {
+    display: grid;
+    gap: 0.25rem;
+}
+.sounds .uses > span {
+    --pg-skeleton-last: 80%;
+    --pg-skeleton-lines: var(--lines, 1); /* on a phone, as the words will fall */
+}
+@media (min-width: 48rem) {
+    .sounds .uses > span {
+        --pg-skeleton-lines: 1;
+    }
+    .sounds .uses > .long {
+        --pg-skeleton-lines: 2;
+    }
+}
+@media (min-width: 64rem) {
+    .sounds .uses > .long {
+        --pg-skeleton-lines: 1;
+    }
+}
+
+/* As on poppr.be. */
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+.pill {
+    display: inline-block;
+    padding: 0.7rem 1.2rem;
+    border: 1px solid var(--fg);
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    background: none;
+}
+.pill.yellow {
+    border-color: var(--yellow);
+    color: #1d1d1f;
+    background: var(--yellow);
+}
+.arrow {
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--accent);
+    font-size: 1.25rem;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+.cards > * {
+    display: block;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-decoration: none;
+}
+.cards span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+.owl {
+    width: 4.5rem;
+    height: 4.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 2rem;
+    line-height: 1;
+}
+.cta {
+    text-decoration: none;
+    display: inline-grid;
+    place-items: center;
+    width: 7rem;
+    height: 7rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-align: center;
+}
+@media (hover: hover) {
+    .nav a:hover,
+    .cards a:hover {
+        color: var(--accent);
+    }
+    .pill:hover {
+        background: var(--fg);
+        color: var(--bg);
+    }
+    .pill.yellow:hover {
+        background: #ffc247;
+        color: #1d1d1f;
+    }
+    .cta:hover {
+        transform: scale(1.06);
+    }
+}
+.cta {
+    transition: transform 0.3s;
+}
+
+/* The accordion. */
+.faq {
+    border-top: 1px solid var(--line);
+}
+.faq > * {
+    border-bottom: 1px solid var(--line);
+}
+.faq [data-pg-skeleton] {
+    margin: 1rem 0;
+    --pg-skeleton-last: 14rem;
+}
+.faq summary {
+    padding: 1rem 0;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+.faq summary::after {
+    content: "+";
+    float: right;
+}
+.faq details[open] summary::after {
+    content: "−";
+}
+.faq details p {
+    padding-bottom: 1rem;
+}
+
+/* The carousel: slider's row of cards — from 64rem Swiper's, under it the
+   browser's own sideways scroll — in this page's size. */
+.carousel {
+    margin-top: 1rem;
+    --pg-slider-edge: 0px;
+}
+.carousel > .swiper {
+    --pg-slider-space: 12px;
+}
+.carousel > .swiper .slide {
+    place-items: end start;
+    width: 15rem;
+    height: 19rem;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+/* The menu. */
+.menu {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    align-content: center;
+    gap: 0.25rem;
+    padding: 2rem 1.5rem;
+    color: #fff;
+    background: var(--menu);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.4s,
+        visibility 0.4s;
+}
+/* Visible at once as it opens, so its close button can take the
+   focus; hidden only once it has faded, as it closes. */
+.menu[data-pg-target-active="true"] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+        opacity 0.4s,
+        visibility 0s;
+}
+.menu a {
+    font-size: clamp(2.2rem, 8vw, 4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    text-decoration: none;
+    max-width: 46rem;
+    margin: 0 auto;
+    width: 100%;
+}
+.menu .close {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+}
+.open-menu,
+.menu .close {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: #fff;
+    background: var(--accent);
+}
+.menu .close {
+    background: rgb(255 255 255 / 0.15);
+}
+.open-menu {
+    position: fixed;
+    left: 50%;
+    bottom: 1rem;
+    z-index: 10;
+    translate: -50% 0;
+}
+.note {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+/* Demo only (demo.css): where the box at the top left stands beside the column,
+   the column moves over. */
+@media (min-width: 80rem) {
+    .page {
+        margin-left: max(17rem, (100% - 64rem) / 2);
+    }
+}

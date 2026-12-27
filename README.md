@@ -212,10 +212,65 @@ useEffect(() => {
 with where poppr.be plays it, elements bound as on poppr.be, an accordion, a menu, a dragged
 carousel and the mute switch. Opens by double-clicking.
 
-[`examples/react/Example.tsx`](examples/react/Example.tsx) — the same, as
-components for Next (App Router): the start for the root layout, the mute
+[`examples/react/Example.tsx`](examples/react/Example.tsx) — the same page,
+as components for Next (App Router): the start for the root layout, the mute
 switch, the volume, every sound, poppr.be's elements, an accordion, the
 dragged carousel and the menu.
+
+## In practice, with our other packages
+
+The same page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package | What it does there |
+| --- | --- |
+| `skeleton` | Grey before the data — the table, the cards, the questions, the projects — each the size of the real one |
+| `loading-progress` | The line along the top, until nothing on the page is `aria-busy` |
+| `target-functions` | Opens and closes the menu: the page still, Escape, and the focus in and back |
+| `slider` | The carousel: Swiper from 64rem, a finger's own scroll under it |
+| `anchor` | "Scroll down" |
+| `scrollbar`, Lenis | The page's scroll and its bar; both step aside while the menu is open |
+
+- **What comes later sounds too.** The table, the cards and the questions
+  are fetched after the page. Their attributes sound the moment they are
+  there: ui-sound listens on the document, so there is nothing to call again.
+- **A menu another script opens.** `target-functions` writes
+  `data-pg-target-active`; the sound listens to that alone — so it plays
+  whoever closes the menu: the button, a link, Escape.
+
+  ```js
+  const isOpen = () => menu.getAttribute("data-pg-target-active") === "true";
+  let was = isOpen();
+  new MutationObserver(() => {
+      if (isOpen() === was) return;
+      was = !was;
+      playUiSound(was ? "bubble-1" : "bubble-1-reverse");
+  }).observe(menu, { attributeFilter: ["data-pg-target-active"] });
+  ```
+
+- **Questions that are not there yet.** A `<details>` element's `toggle` does
+  not bubble; caught on the way down, one listener on the box is enough:
+
+  ```js
+  faq.addEventListener("toggle", (e) => playUiSound(e.target.open ? "bubble-3" : "bubble-3-reverse"), true);
+  ```
+
+- **The ratchet, whoever moves the row.** Swiper under the mouse, Swiper
+  gliding to its place, a finger in the browser's own scroll: rather than
+  listening to each, the page reads where the first slide is, a frame at a
+  time and only while the row moves, and tells `ratchet.drag()` its speed.
+  What wakes it: `pointerdown`, `transitionrun`, and `scroll` caught on the way
+  down. The whole of it is in the examples, some forty lines.
+
+Lenis and our bar are recommended, not needed: `?lenis=0`, `?bar=0`. The page
+stands on the skeleton every site of ours has — the page in `.pg-bodyUp`, the
+footer in `.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds. On a site, leave out its files —
+`demo.css`, `static/demo.js` and `react/DemoWait.tsx`.
 
 ## License
 

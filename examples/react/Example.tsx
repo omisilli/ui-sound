@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    useSyncExternalStore,
+    type MouseEvent,
+    type ReactNode,
+} from "react";
 import {
     initUiSound,
     isUiSoundMuted,
@@ -29,6 +37,9 @@ import "@plusguard/ui-sound/index.css";
  * The files from your own server instead of jsDelivr — copied from
  * node_modules/@plusguard/ui-sound/sounds/ to public/sounds/ui/:
  *   initUiSound({ base: "/sounds/ui/" })
+ *
+ * Below, each part as a component, then the whole page, as the static
+ * example; its look is that page's <style>, in a stylesheet of yours.
  */
 export function UiSoundInit() {
     useEffect(() => initUiSound(), []);
@@ -404,4 +415,130 @@ export function SoundMenu({ links }: { links: { href: string; label: string }[] 
             </div>
         </>
     );
+}
+
+/* ---------------------------------------------------------------------
+ * The example page, as the static one.
+ * ------------------------------------------------------------------- */
+
+const COLOURS = ["#a374ff", "#17c9b0", "#ff7eb3", "#ffb347", "#5b8cff", "#1d1d1f", "#e8512c", "#0e8f7e"];
+const SLIDES = COLOURS.map((colour, i) => ({ title: `Project ${i + 1}`, colour }));
+const QUESTIONS = [
+    { question: "What does it cost?", answer: "A made-up answer: as much as it takes, and not a cent more." },
+    { question: "How long does it take?", answer: "A made-up answer: a few weeks, usually." },
+    { question: "Can it run on my site?", answer: "A made-up answer: on any site that has a mouse or a finger." },
+];
+
+export default function Example() {
+    return (
+        <>
+            <UiSoundInit />
+            <main className="page">
+                <header>
+                    <h1>ui-sound — interface sounds</h1>
+                    <p>
+                        Short sounds on a click, as the pointer comes over an element and as it leaves — from attributes —
+                        and from code, as a menu opens and closes. Browsers let a page play sound only after the visitor
+                        has touched it: click anywhere first. Hover sounds need a mouse.
+                    </p>
+                    <div className="row">
+                        <SchemeSwitch />
+                        <SoundToggle />
+                        <VolumeSlider />
+                    </div>
+                </header>
+
+                <section>
+                    <h2>Every sound</h2>
+                    <p>
+                        Seventeen, Poppr&apos;s — used with permission. Each button on the left plays its own (
+                        <code>data-pg-ui-sound-click=&quot;name&quot;</code>); on the right, where poppr.be plays it —{" "}
+                        <b>hover</b> as the mouse comes over, <b>leave</b> as it goes, <b>click</b>, or <b>code</b>, played
+                        by a script.
+                    </p>
+                    <EverySound />
+                </section>
+
+                <section>
+                    <h2>As poppr.be uses them</h2>
+                    <p>Come over each with the mouse, then click.</p>
+                    <AsPoppr />
+                </section>
+
+                <section>
+                    <h2>An accordion — from code</h2>
+                    <p>
+                        <code>playUiSound(&quot;bubble-3&quot;)</code> as one opens, <code>&quot;bubble-3-reverse&quot;</code>{" "}
+                        as it closes.
+                    </p>
+                    <Faq items={QUESTIONS} />
+                </section>
+
+                <section>
+                    <h2>A carousel — the ratchet</h2>
+                    <p>
+                        Drag it: <code>ratchetSound(carousel)</code> runs a loop faster the faster it goes, and fades out as
+                        it stops. Scroll the page fast past it, too.
+                    </p>
+                    <Carousel slides={SLIDES} />
+                </section>
+
+                <section>
+                    <h2>The menu</h2>
+                    <p>
+                        The button at the bottom: <code>playUiSound(&quot;bubble-1&quot;)</code> as it opens,{" "}
+                        <code>&quot;bubble-1-reverse&quot;</code> as it closes.
+                    </p>
+                </section>
+            </main>
+            <SoundMenu links={["Work", "Solutions", "About us", "Contact"].map((label) => ({ href: "#", label }))} />
+        </>
+    );
+}
+
+/* ---------- The example's own: the colour scheme, one for every example ---- */
+
+function SchemeSwitch() {
+    const [choice, setChoice] = useScheme();
+    // Before the paint, not after it: no flash of the other one.
+    useLayoutEffect(() => {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+            const dark = choice === "dark" || (choice === "system" && system.matches);
+            document.documentElement.dataset.scheme = dark ? "dark" : "light";
+        };
+        apply();
+        system.addEventListener("change", apply);
+        return () => system.removeEventListener("change", apply);
+    }, [choice]);
+    return (
+        <div className="scheme" role="group" aria-label="Colour scheme">
+            {["system", "light", "dark"].map((c) => (
+                <button key={c} type="button" aria-pressed={c === choice} onClick={() => setChoice(c)}>
+                    {c[0].toUpperCase() + c.slice(1)}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function useScheme() {
+    const value = useSyncExternalStore(
+        listen,
+        () => localStorage.getItem("pg-example-scheme") || "system",
+        () => "system",
+    );
+    const set = (next: string) => {
+        localStorage.setItem("pg-example-scheme", next);
+        dispatchEvent(new Event("pg-example:kept"));
+    };
+    return [value, set] as const;
+}
+function listen(changed: () => void) {
+    addEventListener("storage", changed);
+    addEventListener("pg-example:kept", changed);
+    return () => {
+        removeEventListener("storage", changed);
+        removeEventListener("pg-example:kept", changed);
+    };
 }

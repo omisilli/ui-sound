@@ -1,0 +1,523 @@
+<!doctype html>
+<!-- ui-sound, in practice: the same page as examples/static, the way we would
+     build it on a site — with our other packages doing their part:
+
+     skeleton           grey before the data: the table, the cards, the
+                          questions, the projects — each the size of the real one
+     loading-progress   the line along the top until all of it is there
+     target-functions   opens and closes the menu: the page still, Escape, the
+                          focus in and back. ui-sound plays as it does
+     slider             the carousel: Swiper from 64rem, a finger's own scroll
+                          under it. The ratchet follows the row, whoever moves it
+     anchor             "Scroll down"
+     scrollbar, Lenis   Plus Scroll: the page's scroll and its bar — what we
+                          recommend; the page works the same without them
+
+     What comes after the page sounds the moment it is there: ui-sound listens on
+     the document, so there is nothing to call again.
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp +
+     .pg-bodyDown. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ui-sound — in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.1/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.3.1/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.4/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+        <!-- The example's switch, ?bar=0: without it, the browser's own shows. -->
+        <script>
+            if (new URLSearchParams(location.search).get("bar") === "0") document.currentScript.previousElementSibling.remove();
+        </script>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+            <div class="pg-bodyUp">
+                <main>
+                    <div class="page">
+                    <header>
+                        <h1>ui-sound — interface sounds</h1>
+                        <p>
+                            Short sounds on a click, as the pointer comes over an element and as it leaves — from attributes —
+                            and from code, as a menu opens and closes. Browsers let a page play sound only after the visitor
+                            has touched it: click anywhere first. Hover sounds need a mouse.
+                        </p>
+                        <p>
+                            The table, the cards, the questions and the projects are fetched after the page: grey until they are
+                            here, and they sound at once — there is nothing to call.
+                        </p>
+                        <div class="row">
+                            <div class="scheme" role="group" aria-label="Colour scheme">
+                                <button type="button" data-scheme-choice="system">System</button>
+                                <button type="button" data-scheme-choice="light">Light</button>
+                                <button type="button" data-scheme-choice="dark">Dark</button>
+                            </div>
+                            <button type="button" class="sound" data-pg-ui-sound-toggle data-pg-ui-sound-click="click-4">
+                                <span class="on">🔊 Sound on</span><span class="off">🔇 Sound off</span>
+                            </button>
+                            <label class="volume">Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7" /></label>
+                        </div>
+                        <div class="switches">
+                            <div>
+                                <span>Smooth scroll</span>
+                                <a data-q="lenis" data-v="">with Lenis</a>
+                                <a data-q="lenis" data-v="0">without Lenis</a>
+                            </div>
+                            <div>
+                                <span>Scrollbar</span>
+                                <a data-q="bar" data-v="">our scrollbar</a>
+                                <a data-q="bar" data-v="0">the browser's</a>
+                            </div>
+                        </div>
+                    </header>
+
+                    <section>
+                        <h2>Every sound</h2>
+                        <p>
+                            Seventeen, Poppr's — used with permission. Each button on the left plays its own
+                            (<code>data-pg-ui-sound-click="name"</code>); on the right, where poppr.be plays it —
+                            <b>hover</b> as the mouse comes over, <b>leave</b> as it goes, <b>click</b>, or <b>code</b>,
+                            played by a script.
+                        </p>
+                        <table class="sounds">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sound</th>
+                                    <th scope="col">On poppr.be</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sounds" aria-busy="true" aria-label="Loading the sounds">
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text" style="--lines: 2"></span><span class="long" data-pg-skeleton="text" style="--lines: 3"></span><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text" style="--lines: 2"></span><span class="long" data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span class="long" data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text" style="--lines: 2"></span><span class="long" data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text" style="--lines: 2"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span></div></td></tr>
+                                <tr aria-hidden="true"><td><span class="name" data-pg-skeleton></span></td><td><div class="uses"><span data-pg-skeleton="text"></span></div></td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <section>
+                        <h2>As poppr.be uses them</h2>
+                        <p>Come over each with the mouse, then click.</p>
+                        <ul class="nav row">
+                            <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">Work</a></li>
+                            <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">Solutions</a></li>
+                            <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">About us</a></li>
+                            <li><a href="#" data-pg-ui-sound-hover="click-2-reverse">Insights</a></li>
+                        </ul>
+                        <p class="note">Menu items: <code>hover="click-2-reverse"</code></p>
+                        <div class="row">
+                            <a href="#" class="pill yellow" data-pg-ui-sound-hover="bubble-3-reverse">Explore our tours</a>
+                            <a href="#" class="pill" data-pg-ui-sound-hover="click-4">Get in touch</a>
+                            <button type="button" class="arrow" data-pg-ui-sound-hover="bubble-3-reverse" data-pg-ui-sound-click="drop-2" aria-label="Next">→</button>
+                        </div>
+                        <p class="note">
+                            Buttons: <code>hover="bubble-3-reverse"</code>, outlined <code>hover="click-4"</code>, the arrow
+                            <code>click="drop-2"</code>.
+                        </p>
+                        <div class="cards" id="cards" aria-busy="true" aria-label="Loading the cards">
+                            <div aria-hidden="true"><p data-pg-skeleton="text"></p><span data-pg-skeleton="text"></span></div>
+                            <div aria-hidden="true"><p data-pg-skeleton="text"></p><span data-pg-skeleton="text"></span></div>
+                            <div aria-hidden="true"><p data-pg-skeleton="text"></p><span data-pg-skeleton="text"></span></div>
+                            <div aria-hidden="true"><p data-pg-skeleton="text"></p><span data-pg-skeleton="text"></span></div>
+                        </div>
+                        <div class="row">
+                            <a href="#" data-pg-ui-sound-click="drop-1" data-pg-ui-sound-hover="click-3">hello@example.com</a>
+                            <span class="note">— <code>click="drop-1"</code>, as the address and the mail</span>
+                        </div>
+                        <div class="row">
+                            <button type="button" class="owl" data-pg-ui-sound-click="thump-1" aria-label="The owl">🦉</button>
+                            <span class="note"><code>click="thump-1"</code>, the footer's owl</span>
+                            <a class="cta" href="#questions" data-pg-anchor data-pg-ui-sound-hover="bubble-2-reverse" data-pg-ui-sound-leave="bubble-2">Scroll<br />down</a>
+                            <span class="note"><code>hover="bubble-2-reverse"</code>, <code>leave="bubble-2"</code></span>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 id="questions">An accordion — from code</h2>
+                        <p><code>playUiSound("bubble-3")</code> as one opens, <code>"bubble-3-reverse"</code> as it closes.</p>
+                        <div class="faq" id="faq" aria-busy="true" aria-label="Loading the questions">
+                            <div aria-hidden="true"><p data-pg-skeleton="text"></p></div>
+                            <div aria-hidden="true"><p data-pg-skeleton="text"></p></div>
+                            <div aria-hidden="true"><p data-pg-skeleton="text"></p></div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2>A carousel — the ratchet</h2>
+                        <p>
+                            Drag it: <code>ratchetSound(carousel)</code> runs a loop faster the faster it goes, and fades out
+                            as it stops. Scroll the page fast past it, too.
+                        </p>
+                        <div class="carousel" id="carousel" data-pg-slider="cards" aria-busy="true" aria-label="Projects">
+                            <div class="swiper">
+                                <div class="swiper-wrapper">
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                    <div class="swiper-slide slide" data-pg-skeleton></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2>The menu</h2>
+                        <p>
+                            The button at the bottom: <code>playUiSound("bubble-1")</code> as it opens,
+                            <code>"bubble-1-reverse"</code> as it closes.
+                        </p>
+                    </section>
+                    </div>
+                </main>
+            </div>
+            <div class="pg-bodyDown">
+                <footer class="foot">@plusguard/ui-sound</footer>
+            </div>
+        </div>
+
+        <!-- scroll-lock: treated as a dialog — the page still, the focus in and back,
+             Escape. The sounds as it opens and closes are the script's. -->
+        <button type="button" class="open-menu" data-pg-target-functions="open-menu">Menu</button>
+        <div
+            class="menu"
+            id="menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            data-pg-target="menu"
+            data-pg-target-active="false"
+            data-pg-target-scroll-lock="true"
+        >
+            <button type="button" class="close" data-pg-target-functions="close-menu">Close</button>
+            <a href="#" data-pg-target-functions="close-menu" data-pg-ui-sound-hover="click-2-reverse">Work</a>
+            <a href="#" data-pg-target-functions="close-menu" data-pg-ui-sound-hover="click-2-reverse">Solutions</a>
+            <a href="#" data-pg-target-functions="close-menu" data-pg-ui-sound-hover="click-2-reverse">About us</a>
+            <a href="#" data-pg-target-functions="close-menu" data-pg-ui-sound-hover="click-2-reverse">Contact</a>
+        </div>
+
+        <script type="module">
+            import {
+                initUiSound,
+                playUiSound,
+                ratchetSound,
+                setUiSoundVolume,
+                uiSoundNames,
+            } from "https://cdn.jsdelivr.net/npm/@plusguard/ui-sound@1.0.1/dist/index.js";
+            import { initAnchor, setAnchorScroller } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.4/dist/index.js";
+            import { initLoadingProgress } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+            import { initSlider } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.3.1/dist/index.js";
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/dist/index.js";
+
+            /* ---------- The packages ---------- */
+
+            initLoadingProgress();
+            initUiSound();
+            initAnchor();
+            initScrollbar();
+            initSlider();
+            initTargetFunctions();
+
+            const query = new URLSearchParams(location.search);
+            if (query.get("lenis") !== "0") {
+                import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs").then(({ default: Lenis }) => {
+                    // autoToggle: stopped while the open menu locks the page.
+                    const lenis = new Lenis({ autoRaf: true, autoToggle: true });
+                    // "Scroll down" glides with Lenis.
+                    setAnchorScroller((top, ms, easing) =>
+                        lenis.scrollTo(top, ms ? { duration: ms / 1000, easing } : { immediate: true }),
+                    );
+                    // Our own bar taken hold of, a glide still running stops there.
+                    document
+                        .querySelector('[data-pg-scrollbar=""]')
+                        ?.addEventListener("pointerdown", () => lenis.scrollTo(lenis.scroll, { immediate: true }));
+                });
+            }
+
+            /* ---------- The server ---------- */
+
+            // On a site: await (await fetch("/api/sounds")).json() — or written into the
+            // HTML by the server, with no wait at all. Here a timer is the server: it
+            // takes as long as the box at the top left says. The line at the top waits
+            // for whatever is aria-busy.
+            const server = (answer) => new Promise((done) => setTimeout(done, window.pgDemo.ms, answer));
+            const here = (box) => {
+                box.setAttribute("aria-busy", "false");
+                if (box.id !== "carousel") box.removeAttribute("aria-label");
+            };
+
+            // Every sound, and where poppr.be plays it. The buttons sound as soon as they
+            // are there: attributes, nothing to call.
+            server({
+                "bubble-1": [
+                    ["code", "The menu opens."],
+                    ["code", "A page is left — the moment its link is clicked."],
+                    ["code", "A pop-up opens — the timeline on About us."],
+                ],
+                "bubble-1-reverse": [
+                    ["code", "The menu closes."],
+                    ["code", "The next page has come — the menu closes behind it."],
+                    ["code", "The pop-up closes."],
+                ],
+                "bubble-2": [
+                    ["leave", "The round “scroll down” button on the home page."],
+                    ["leave", "The round back button above a case, an insight or a solution."],
+                ],
+                "bubble-2-reverse": [["hover", "The same two round buttons — bubble-2 as the mouse leaves them."]],
+                "bubble-3": [["code", "An accordion opens — the questions."]],
+                "bubble-3-reverse": [
+                    ["code", "An accordion closes."],
+                    ["hover", "Filled buttons: “Explore our virtual tours”, “Get in touch”."],
+                    ["hover", "The arrow button (the footer form's submit) and “Send your enquiry” — both drop-2 on a click."],
+                    ["hover", "The social icons in the footer."],
+                ],
+                "click-2-reverse": [["hover", "The menu's items: Work, Solutions, About us…"]],
+                "click-3": [
+                    ["hover", "The menu button."],
+                    ["hover", "Insight cards, on the home page and the Insights page."],
+                    ["hover", "“Continue reading” and “View this case” links."],
+                    ["hover", "The footer's e-mail address and street address — drop-1 on a click."],
+                ],
+                "click-4": [
+                    ["hover", "Outlined buttons: “Get in touch” at the top, “Discover more of our work”."],
+                    ["hover", "The footer's phone number — drop-1 on a click."],
+                ],
+                "drop-1": [
+                    ["click", "The footer's e-mail address, phone number and street address."],
+                    ["click", "“View this case” and “Continue reading” at the top of a case or an insight."],
+                    ["click", "“Summarize with ChatGPT…” and “Copy as markdown”."],
+                ],
+                "drop-2": [
+                    ["click", "The arrow button and “Send your enquiry” — a form sent."],
+                    ["hover", "Projects on the Work page."],
+                    ["hover", "Case links on the Solutions page."],
+                ],
+                "ratchet-1": [
+                    ["code", "The carousels: a loop that runs with how fast they are dragged or scrolled past — see below."],
+                ],
+                "thump-1": [["click", "The owl in the footer."]],
+            }).then((uses) => {
+                const use = ([kind, text]) => `<span class="kind">${kind}</span>${text}`;
+                const cell = (list) =>
+                    !list
+                        ? '<td class="none">Not used on poppr.be.</td>'
+                        : list.length === 1
+                          ? `<td>${use(list[0])}</td>`
+                          : `<td><ul>${list.map((u) => `<li>${use(u)}</li>`).join("")}</ul></td>`;
+                const box = document.getElementById("sounds");
+                box.innerHTML = uiSoundNames
+                    .map(
+                        (name) =>
+                            `<tr><td><button type="button" data-pg-ui-sound-click="${name}">${name}</button></td>${cell(uses[name])}</tr>`,
+                    )
+                    .join("");
+                here(box);
+            });
+
+            server([
+                { title: "Insight", sound: "click-3" },
+                { title: "Insight", sound: "click-3" },
+                { title: "Work", sound: "drop-2" },
+                { title: "Work", sound: "drop-2" },
+            ]).then((cards) => {
+                const box = document.getElementById("cards");
+                box.innerHTML = cards
+                    .map((c) => `<a href="#" data-pg-ui-sound-hover="${c.sound}">${c.title}<span>hover="${c.sound}"</span></a>`)
+                    .join("");
+                here(box);
+            });
+
+            server([
+                ["What does it cost?", "A made-up answer: as much as it takes, and not a cent more."],
+                ["How long does it take?", "A made-up answer: a few weeks, usually."],
+                ["Can it run on my site?", "A made-up answer: on any site that has a mouse or a finger."],
+            ]).then((questions) => {
+                const box = document.getElementById("faq");
+                box.innerHTML = questions
+                    .map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`)
+                    .join("");
+                here(box);
+            });
+
+            // The projects: the slides are there from the start, so the row can be
+            // dragged while grey; what is in them comes.
+            server(["#a374ff", "#17c9b0", "#ff7eb3", "#ffb347", "#5b8cff", "#1d1d1f", "#e8512c", "#0e8f7e"]).then((colours) => {
+                const box = document.getElementById("carousel");
+                box.querySelectorAll(".slide").forEach((slide, i) => {
+                    slide.removeAttribute("data-pg-skeleton");
+                    slide.style.background = colours[i];
+                    slide.textContent = `Project ${i + 1}`;
+                });
+                here(box);
+            });
+
+            /* ---------- Sounds from code ---------- */
+
+            document.getElementById("volume").addEventListener("input", (e) => setUiSoundVolume(Number(e.target.value)));
+
+            // The accordion: a sound as each opens and closes. "toggle" does not bubble,
+            // so it is caught on the way down — on the box, before a question is there.
+            document
+                .getElementById("faq")
+                .addEventListener("toggle", (e) => playUiSound(e.target.open ? "bubble-3" : "bubble-3-reverse"), true);
+
+            // The menu. Who opens and closes it — the button, a link, Escape — is
+            // target-functions': it writes data-pg-target-active, and that is all the
+            // sound listens to.
+            {
+                const menu = document.getElementById("menu");
+                const isOpen = () => menu.getAttribute("data-pg-target-active") === "true";
+                let was = isOpen();
+                new MutationObserver(() => {
+                    if (isOpen() === was) return;
+                    was = !was;
+                    playUiSound(was ? "bubble-1" : "bubble-1-reverse");
+                }).observe(menu, { attributeFilter: ["data-pg-target-active"] });
+            }
+
+            // The ratchet: told how fast the row goes, whoever moves it — Swiper under
+            // the mouse or gliding to its place, a finger in the browser's own scroll.
+            // So the row's place is read, a frame at a time, only while it moves.
+            {
+                const carousel = document.getElementById("carousel");
+                const ratchet = ratchetSound(carousel);
+                const first = carousel.querySelector(".slide");
+                let held = false;
+                let frame = 0;
+                let x = 0;
+                let t = 0;
+                let moved = 0;
+                const look = (now) => {
+                    const at = first.getBoundingClientRect().left;
+                    if (at !== x) {
+                        ratchet.drag(Math.abs(at - x) / Math.max(1, now - t));
+                        moved = now;
+                    }
+                    x = at;
+                    t = now;
+                    // Still for a while, and let go: nothing more to read.
+                    frame = held || now - moved < 200 ? requestAnimationFrame(look) : 0;
+                };
+                const wake = () => {
+                    if (frame) return;
+                    x = first.getBoundingClientRect().left;
+                    t = moved = performance.now();
+                    frame = requestAnimationFrame(look);
+                };
+                const drop = () => (held = false);
+                carousel.addEventListener("pointerdown", () => {
+                    held = true;
+                    wake();
+                });
+                addEventListener("pointerup", drop);
+                addEventListener("pointercancel", drop);
+                // Swiper gliding: a CSS transition. The browser's own scroll: caught on the
+                // way down, as it does not bubble.
+                carousel.addEventListener("transitionrun", wake);
+                carousel.addEventListener("scroll", wake, true);
+            }
+
+            /* ---------- The example's own ---------- */
+
+            // Links here go nowhere — those that come later too.
+            document.addEventListener("click", (e) => e.target.closest?.('a[href="#"]') && e.preventDefault());
+
+            // The switches: each one a link to this page with one value changed.
+            document.querySelectorAll("[data-q]").forEach((a) => {
+                const next = new URLSearchParams(query);
+                if (a.dataset.v) next.set(a.dataset.q, a.dataset.v);
+                else next.delete(a.dataset.q);
+                a.href = `?${next}`;
+                if ((query.get(a.dataset.q) ?? "") === a.dataset.v) a.setAttribute("aria-current", "true");
+            });
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

@@ -138,14 +138,49 @@
                 font-size: 0.875rem;
                 color: var(--muted);
             }
+            .volume input {
+                cursor: pointer;
+            }
 
-            /* The sounds: each its button on the left, how poppr.be uses it on
-               the right. */
+            /* The sounds: each its button, and under it how poppr.be uses it; from
+               40rem side by side. */
             .sounds {
                 width: 100%;
                 margin-top: 1rem;
                 border-collapse: collapse;
                 font-size: 0.9375rem;
+            }
+            .sounds thead {
+                display: none;
+            }
+            .sounds tr,
+            .sounds td {
+                display: block;
+            }
+            .sounds td {
+                padding: 0 0 0.75rem;
+                vertical-align: top;
+            }
+            .sounds td:first-child {
+                padding: 1rem 0 0.5rem;
+                border-top: 1px solid var(--line);
+            }
+            @media (min-width: 40rem) {
+                .sounds thead {
+                    display: table-header-group;
+                }
+                .sounds tr {
+                    display: table-row;
+                }
+                .sounds td {
+                    display: table-cell;
+                    padding: 0.75rem 0;
+                    border-top: 1px solid var(--line);
+                }
+                .sounds td:first-child {
+                    width: 13rem;
+                    padding: 0.75rem 1.25rem 0.75rem 0;
+                }
             }
             .sounds th {
                 padding: 0 0 0.5rem;
@@ -155,15 +190,6 @@
                 text-transform: uppercase;
                 text-align: left;
                 color: var(--muted);
-            }
-            .sounds td {
-                padding: 0.75rem 0;
-                border-top: 1px solid var(--line);
-                vertical-align: top;
-            }
-            .sounds td:first-child {
-                width: 13rem;
-                padding-right: 1.25rem;
             }
             .sounds td button {
                 width: 100%;
@@ -206,24 +232,6 @@
             @media (hover: hover) {
                 .sounds td button:hover {
                     border-color: var(--accent);
-                }
-            }
-            /* Narrow: the use under its button. */
-            @media (max-width: 40rem) {
-                .sounds thead {
-                    display: none;
-                }
-                .sounds tr,
-                .sounds td {
-                    display: block;
-                }
-                .sounds td:first-child {
-                    width: auto;
-                    padding: 1rem 0 0.5rem;
-                }
-                .sounds td + td {
-                    padding-top: 0;
-                    border-top: 0;
                 }
             }
 
